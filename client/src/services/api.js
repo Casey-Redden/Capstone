@@ -95,6 +95,7 @@ export const authAPI = {
 export const userAPI = {
   getUsers: (params) => api.get('/users', { params }),                 // GET: List all users with optional filters
   getUser: (userId) => api.get(`/users/${userId}`),                   // GET: Get specific user by ID
+  createUser: (userData) => api.post('/users', userData),             // POST: Create new user account
   updateUser: (userId, userData) => api.put(`/users/${userId}`, userData), // PUT: Update user information
   deleteUser: (userId) => api.delete(`/users/${userId}`),             // DELETE: Remove user account
   

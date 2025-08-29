@@ -1,32 +1,62 @@
+/**
+ * COURSES PAGE COMPONENT
+ * 
+ * This component displays the course catalog and handles course enrollment.
+ * It demonstrates several key React and web development concepts:
+ * 
+ * Key Learning Concepts:
+ * - State management with multiple related state variables
+ * - API integration with loading states and error handling
+ * - Search and filtering functionality
+ * - Conditional rendering based on user roles
+ * - Optimistic UI updates for better user experience
+ * - Event handling and form interactions
+ * - Responsive design with dynamic layouts
+ * 
+ * Features Demonstrated:
+ * - Real-time search with debouncing potential
+ * - Multi-criteria filtering (semester, instructor, availability)
+ * - Role-based UI differences (student vs admin views)
+ * - Enrollment/unenrollment with immediate feedback
+ * - Loading states and error handling
+ * - Card-based layout for course display
+ */
+
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { courseAPI } from '../services/api';
-import toast from 'react-hot-toast';
+import { useAuth } from '../contexts/AuthContext';     // Authentication context
+import { courseAPI } from '../services/api';          // Course-specific API calls
+import toast from 'react-hot-toast';                  // User feedback notifications
 import {
-  Search,
-  Filter,
-  BookOpen,
-  User,
-  MapPin,
-  Clock,
-  DollarSign,
-  Users,
-  Calendar,
-  Plus,
-  Minus,
-  Star
+  Search,     // Search input icon
+  Filter,     // Filter options icon
+  BookOpen,   // Course/book icon
+  User,       // Instructor icon
+  MapPin,     // Location icon
+  Clock,      // Schedule/time icon
+  DollarSign, // Price/tuition icon
+  Users,      // Enrollment/capacity icon
+  Calendar,   // Semester/date icon
+  Plus,       // Enroll action icon
+  Minus,      // Unenroll action icon
+  Star        // Featured/rating icon
 } from 'lucide-react';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
+import LoadingSpinner from '../components/ui/LoadingSpinner'; // Reusable loading component
 
 const Courses = () => {
+  // Get current user from authentication context
   const { user } = useAuth();
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  
+  // STATE MANAGEMENT
+  // Multiple state variables for different aspects of the component
+  const [courses, setCourses] = useState([]);        // Array of course objects
+  const [loading, setLoading] = useState(true);      // Loading state for initial data fetch
+  const [searchTerm, setSearchTerm] = useState('');  // User's search input
+  
+  // Filters object - demonstrates managing related state as an object
   const [filters, setFilters] = useState({
-    semester: '',
-    instructor: '',
-    available: false
+    semester: '',      // Filter by semester (Fall, Spring, Summer)
+    instructor: '',    // Filter by instructor name
+    available: false   // Show only courses with available spots
   });
   const [enrolledCourses, setEnrolledCourses] = useState(new Set());
 

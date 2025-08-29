@@ -18,6 +18,8 @@ import {
   DollarSign
 } from 'lucide-react';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import UserModal from '../components/modals/UserModal';
+import CourseModal from '../components/modals/CourseModal';
 
 const AdminDashboard = () => {
   const { user } = useAuth();
@@ -133,6 +135,35 @@ const AdminDashboard = () => {
       month: 'short',
       day: 'numeric'
     });
+  };
+
+  // Modal handlers
+  const handleUserModalSuccess = (newUser) => {
+    setUsers(prevUsers => {
+      if (editingUser) {
+        // Update existing user
+        return prevUsers.map(user => user._id === newUser._id ? newUser : user);
+      } else {
+        // Add new user
+        return [newUser, ...prevUsers];
+      }
+    });
+    setEditingUser(null);
+    setShowUserModal(false);
+  };
+
+  const handleCourseModalSuccess = (newCourse) => {
+    setCourses(prevCourses => {
+      if (editingCourse) {
+        // Update existing course
+        return prevCourses.map(course => course._id === newCourse._id ? newCourse : course);
+      } else {
+        // Add new course
+        return [newCourse, ...prevCourses];
+      }
+    });
+    setEditingCourse(null);
+    setShowCourseModal(false);
   };
 
   const StatCard = ({ icon: Icon, title, value, color = 'green' }) => (
@@ -446,6 +477,28 @@ const AdminDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* User Modal */}
+      <UserModal
+        isOpen={showUserModal}
+        onClose={() => {
+          setShowUserModal(false);
+          setEditingUser(null);
+        }}
+        editingUser={editingUser}
+        onSuccess={handleUserModalSuccess}
+      />
+
+      {/* Course Modal */}
+      <CourseModal
+        isOpen={showCourseModal}
+        onClose={() => {
+          setShowCourseModal(false);
+          setEditingCourse(null);
+        }}
+        editingCourse={editingCourse}
+        onSuccess={handleCourseModalSuccess}
+      />
     </div>
   );
 };

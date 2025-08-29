@@ -8,6 +8,54 @@ const asyncHandler = require('../utils/asyncHandler');
 
 const router = express.Router();
 
+// CREATE USER - Admin only
+router.post('/', authenticateJWT, requireAdmin, asyncHandler(async (req, res) => {
+  const { firstName, lastName, email, password, role, phone, dateOfBirth, address } = req.body;
+
+  // Check for existing user
+  const existingUser = await User.findOne({ email: email.toLowerCase() });
+  if (existingUser) {
+    logger.warn(`Admin ${req.user.email} attempted to create user with existing email: ${email}`);
+    return res.status(400).json({
+      success: false,
+      error: 'User with this email already exists'
+    });
+  }
+
+  // Create new user
+  const user = new User({
+    firstName,
+    lastName,
+    email: email.toLowerCase(),
+    password,
+    role: role || 'student',
+    phone,
+    dateOfBirth,
+    address
+  });
+
+  await user.save();
+
+  logger.info(`Admin ${req.user.email} created new user: ${user.email} (${user.role})`);
+
+  res.status(201).json({
+    success: true,
+    message: 'User created successfully',
+    user: {
+      _id: user._id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      role: user.role,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      address: user.address,
+      isActive: user.isActive,
+      createdAt: user.createdAt
+    }
+  });
+}));
+
 router.get('/', authenticateJWT, requireAdmin, asyncHandler(async (req, res) => {
   const { search, role, page = 1, limit = 10 } = req.query;
   
